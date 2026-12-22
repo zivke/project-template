@@ -1,0 +1,25 @@
+{
+  "name": "PROJECT",
+  "build": { "dockerfile": "Dockerfile", "context": "." },
+
+  "mounts": [
+    // Per project: sign in once per dev container
+    "source=claude-config-${devcontainerId},target=/home/vscode/.claude,type=volume"
+  ],
+
+  "containerEnv": { "CLAUDE_CONFIG_DIR": "/home/vscode/.claude" },
+  // The native Claude Code installer puts it in ~/.local/bin
+  "remoteEnv": { "PATH": "/home/vscode/.local/bin:${containerEnv:PATH}" },
+  "remoteUser": "vscode",
+
+  "customizations": {
+    "vscode": {
+      // Lets the folderOpen task in .vscode/tasks.json run without asking
+      "settings": { "task.allowAutomaticTasks": "on" }
+    }
+  },
+
+  // The volume is owned by root the first time
+  "postCreateCommand": "sudo chown -R vscode:vscode /home/vscode/.claude && curl -fsSL https://claude.ai/install.sh | bash",
+  "postStartCommand": "bash -c 'claude update >/tmp/claude-update.log 2>&1 || true'"
+}
